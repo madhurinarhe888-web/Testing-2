@@ -145,3 +145,29 @@ jobs:
         with:
           sarif_file: "gitleaks.sarif"
           category: "secrets-gitleaks"
+
+  # Added by DevSecOps360 pipeline security review: cdxgen AI-BOM
+  aibom-cdxgen:
+    name: "AIBOM (cdxgen)"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - name: Generate AI-BOM
+        run: npx --yes @cyclonedx/cdxgen@12.9.3 -t ai --include-formulation -o aibom.cdx.json .
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: "aibom-cdxgen-reports"
+          path: "aibom.cdx.json"
+          if-no-files-found: ignore
+          retention-days: 14
